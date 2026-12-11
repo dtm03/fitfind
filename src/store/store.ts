@@ -1,17 +1,14 @@
-import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react';
+import { createContext, useContext, type Dispatch } from 'react';
 import { uid } from '../lib/format';
-import type { CartItem, Category, CategoryGroup, MeasurementKey, Need, Order, Profile } from '../types';
+import type { Category, CategoryGroup, MeasurementKey, Need, Profile } from '../types';
 
-export interface State {
+interface State {
   profile: Profile;
   needs: Need[];
-  cart: CartItem[];
   wishlist: string[];
-  orders: Order[];
 }
 
-export type Action =
-  | { type: 'profile/name'; name: string }
+type Action =
   | { type: 'profile/preferredSize'; group: CategoryGroup; size: string }
   | { type: 'profile/measurement'; category: Category; key: MeasurementKey; value: number | undefined }
   | { type: 'profile/clearCategory'; category: Category }
@@ -19,18 +16,13 @@ export type Action =
   | { type: 'needs/add'; need: Pick<Need, 'category' | 'note' | 'maxPrice'> }
   | { type: 'needs/toggleDone'; id: string }
   | { type: 'needs/remove'; id: string }
-  | { type: 'cart/add'; productId: string; size: string }
-  | { type: 'cart/setQty'; productId: string; size: string; qty: number }
-  | { type: 'cart/remove'; productId: string; size: string }
   | { type: 'wishlist/toggle'; productId: string }
-  | { type: 'order/place'; order: Order; fulfilledNeedIds: string[] }
   | { type: 'reset' };
 
 const STORAGE_KEY = 'fitfind:v1';
 
-export const initialState: State = {
+const initialState: State = {
   profile: {
-    name: 'guest',
     preferredSizes: { top: 'M', bottom: '32' },
     fit: {
       tshirt: { chest: 54, shoulder: 47, length: 72, sleeve: 21 },
@@ -40,22 +32,15 @@ export const initialState: State = {
     tolerance: 2,
   },
   needs: [
-    { id: 'n1', category: 'tshirt', note: 'white tee, boxy fit', done: false, createdAt: 0 },
-    { id: 'n2', category: 'jeans', note: 'dark straight jeans', maxPrice: 120, done: false, createdAt: 0 },
-    { id: 'n3', category: 'jacket', note: 'light transitional jacket', done: false, createdAt: 0 },
+    { id: 'n1', category: 'tshirt', note: 'white tee, boxy fit', done: false },
+    { id: 'n2', category: 'jeans', note: 'dark straight jeans', maxPrice: 120, done: false },
+    { id: 'n3', category: 'jacket', note: 'light transitional jacket', done: false },
   ],
-  cart: [],
   wishlist: [],
-  orders: [],
 };
 
-const sameLine = (item: CartItem, productId: string, size: string) =>
-  item.productId === productId && item.size === size;
-
-function reducer(state: State, action: Action): State {
+export function reducer(state: State, action: Action): State {
   switch (action.type) {
-    case 'profile/name':
-      return { ...state, profile: { ...state.profile, name: action.name } };
     case 'profile/preferredSize':
       return {
         ...state,
@@ -77,28 +62,12 @@ function reducer(state: State, action: Action): State {
     case 'needs/add':
       return {
         ...state,
-        needs: [...state.needs, { ...action.need, id: uid(), done: false, createdAt: Date.now() }],
+        needs: [...state.needs, { ...action.need, id: uid(), done: false }],
       };
     case 'needs/toggleDone':
       return { ...state, needs: state.needs.map((n) => (n.id === action.id ? { ...n, done: !n.done } : n)) };
     case 'needs/remove':
       return { ...state, needs: state.needs.filter((n) => n.id !== action.id) };
-    case 'cart/add': {
-      const existing = state.cart.find((i) => sameLine(i, action.productId, action.size));
-      const cart = existing
-        ? state.cart.map((i) => (i === existing ? { ...i, qty: i.qty + 1 } : i))
-        : [...state.cart, { productId: action.productId, size: action.size, qty: 1 }];
-      return { ...state, cart };
-    }
-    case 'cart/setQty':
-      return {
-        ...state,
-        cart: state.cart
-          .map((i) => (sameLine(i, action.productId, action.size) ? { ...i, qty: action.qty } : i))
-          .filter((i) => i.qty > 0),
-      };
-    case 'cart/remove':
-      return { ...state, cart: state.cart.filter((i) => !sameLine(i, action.productId, action.size)) };
     case 'wishlist/toggle':
       return {
         ...state,
@@ -106,19 +75,12 @@ function reducer(state: State, action: Action): State {
           ? state.wishlist.filter((id) => id !== action.productId)
           : [...state.wishlist, action.productId],
       };
-    case 'order/place':
-      return {
-        ...state,
-        cart: [],
-        orders: [action.order, ...state.orders],
-        needs: state.needs.map((n) => (action.fulfilledNeedIds.includes(n.id) ? { ...n, done: true } : n)),
-      };
     case 'reset':
       return initialState;
   }
 }
 
-function load(): State {
+export function load(): State {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return initialState;
@@ -129,17 +91,15 @@ function load(): State {
   }
 }
 
-const StoreContext = createContext<{ state: State; dispatch: Dispatch<Action> } | null>(null);
-
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, load);
-
-  useEffect(() => {
+export function save(state: State) {
+  try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [state]);
-
-  return <StoreContext.Provider value={{ state, dispatch }}>{children}</StoreContext.Provider>;
+  } catch (error) {
+    console.warn('Could not save to localStorage', error);
+  }
 }
+
+export const StoreContext = createContext<{ state: State; dispatch: Dispatch<Action> } | null>(null);
 
 export function useStore() {
   const ctx = useContext(StoreContext);

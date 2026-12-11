@@ -1,6 +1,6 @@
 import { cls } from '../lib/format';
 
-export type PickOption<T extends string> = { value: T; label: string };
+type PickOption<T extends string> = { value: T; label: string };
 
 type Props<T extends string> = {
   label: string;

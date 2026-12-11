@@ -12,7 +12,9 @@ import {
   type Filters,
   type Range,
   type SortKey,
+  withCategories,
 } from "../lib/filter";
+import { toleranceFor } from "../lib/fit";
 import { cls } from "../lib/format";
 import type {
   Category,
@@ -38,8 +40,6 @@ const SORTS: Record<SortKey, string> = {
   "price-desc": "price ↓",
   name: "name a–z",
 };
-
-const LENGTH_KEYS: MeasurementKey[] = ["length", "sleeve", "inseam"];
 
 const FIBER_ORDER: Fiber[] = [
   "cotton",
@@ -104,9 +104,7 @@ export function FilterBar({
       MeasurementKey,
       number,
     ][]) {
-      const tol = LENGTH_KEYS.includes(key)
-        ? profile.tolerance * 1.5
-        : profile.tolerance;
+      const tol = toleranceFor(key, profile.tolerance);
       ranges[key] = { min: value - tol, max: value + tol };
     }
     set({ ranges });
@@ -280,7 +278,7 @@ export function FilterBar({
             label: CATEGORIES[c].label,
           }))}
           selected={filters.categories}
-          onChange={(categories) => set({ categories })}
+          onChange={(categories) => onChange(withCategories(filters, categories))}
         />
 
         <FilterPickList

@@ -21,7 +21,6 @@ export interface Filters {
   fitOnly: boolean;
   ranges: Partial<Record<MeasurementKey, Range>>;
   sort: SortKey;
-  /** Product must contain each selected fibre. */
   fibers: Fiber[];
   blendOnly: boolean;
   noPolyester: boolean;
@@ -29,7 +28,6 @@ export interface Filters {
   fairTradeOnly: boolean;
   organicOnly: boolean;
   recycledOnly: boolean;
-  /** fair trade OR organic OR recycled */
   sustainableOnly: boolean;
 }
 
@@ -52,7 +50,7 @@ export const DEFAULT_FILTERS: Filters = {
   sustainableOnly: false,
 };
 
-export const FIT_ONLY_MIN_SCORE = 70;
+const FIT_ONLY_MIN_SCORE = 70;
 
 export interface Result {
   product: Product;
@@ -64,6 +62,13 @@ function activeRanges(filters: Filters): [MeasurementKey, Range][] {
   return (Object.entries(filters.ranges) as [MeasurementKey, Range][]).filter(
     ([, r]) => r.min != null || r.max != null,
   );
+}
+
+export function withCategories(filters: Filters, categories: Category[]): Filters {
+  if (!categories.length) return { ...filters, categories };
+  const availableKeys = categories.flatMap((category) => CATEGORIES[category].keys);
+  const ranges = Object.fromEntries(activeRanges(filters).filter(([key]) => availableKeys.includes(key)));
+  return { ...filters, categories, ranges };
 }
 
 function variantMatches(variant: SizeVariant, ranges: [MeasurementKey, Range][]): boolean {

@@ -12,12 +12,11 @@ import type { MeasurementKey } from '../types';
 
 export function ProductPage() {
   const { id } = useParams();
-  const { byId, loading } = useProducts();
+  const { byId } = useProducts();
   const { state, dispatch } = useStore();
   const product = id ? byId.get(id) : undefined;
   const [picked, setPicked] = useState<string>();
 
-  if (loading) return <div className="page muted">loading…</div>;
   if (!product) {
     return (
       <div className="page empty">

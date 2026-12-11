@@ -1,17 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadProducts } from '../data/source';
 import type { Product } from '../types';
-
-interface ProductsState {
-  products: Product[];
-  byId: Map<string, Product>;
-  brands: string[];
-  origins: string[];
-  loading: boolean;
-  error?: string;
-}
-
-const ProductsContext = createContext<ProductsState | null>(null);
+import { ProductsContext, type ProductsState } from './products';
 
 export function ProductsProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>([]);
@@ -42,10 +32,4 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   );
 
   return <ProductsContext.Provider value={value}>{children}</ProductsContext.Provider>;
-}
-
-export function useProducts() {
-  const ctx = useContext(ProductsContext);
-  if (!ctx) throw new Error('useProducts must be used inside <ProductsProvider>');
-  return ctx;
 }

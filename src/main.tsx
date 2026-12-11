@@ -6,8 +6,8 @@ import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/700.css';
 import './index.css';
 import { App } from './App';
-import { ProductsProvider } from './store/products';
-import { StoreProvider } from './store/store';
+import { ProductsProvider } from './store/ProductsProvider';
+import { StoreProvider } from './store/StoreProvider';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

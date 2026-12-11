@@ -16,7 +16,6 @@ export const ETHICS_LABELS: Record<keyof ProductEthics, string> = {
   recycled: 'recycled',
 };
 
-/** Infer fibres from a material label (demo catalogue; EN/DE keywords). */
 export function inferFibers(material: string): Fiber[] {
   const m = material.toLowerCase();
   const out = new Set<Fiber>();

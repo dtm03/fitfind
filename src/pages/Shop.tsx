@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FilterBar } from "../components/FilterBar";
 import { ProductCard } from "../components/ProductCard";
@@ -8,7 +8,7 @@ import { useProducts } from "../store/products";
 import { useStore } from "../store/store";
 
 export function Shop() {
-  const { products, brands, origins, loading, error } = useProducts();
+  const { products, brands, origins, error } = useProducts();
   const { state } = useStore();
   const [params] = useSearchParams();
   const cat = params.get("cat");
@@ -17,11 +17,6 @@ export function Shop() {
     ...DEFAULT_FILTERS,
     categories: isCategory(cat) ? [cat] : [],
   }));
-
-  useEffect(() => {
-    if (isCategory(cat))
-      setFilters((f) => ({ ...f, categories: [cat], ranges: {} }));
-  }, [cat]);
 
   const results = useMemo(
     () => applyFilters(products, filters, state.profile),
@@ -54,14 +49,14 @@ export function Shop() {
       <div className="results-head">
         <span>
           <span className="prompt">&gt;</span>{" "}
-          {loading ? "loading catalogue…" : `${results.length} results`}
+          {results.length} results
           <span className="cursor">_</span>
         </span>
       </div>
 
       {error && <p className="notice">load error: {error}</p>}
 
-      {!loading && results.length === 0 && (
+      {results.length === 0 && (
         <div className="empty">
           <p>No matches for these filters.</p>
           <button
