@@ -3,13 +3,16 @@ import type { MeasurementKey, Measurements, Product, Profile, SizeVariant } from
 export interface FitResult {
   size: string;
   score: number;
-  /** Garment minus target, in cm. Positive = garment is bigger. */
   diffs: Measurements;
 }
 
 export type FitLevel = 'great' | 'good' | 'meh' | 'bad';
 
 const LENGTH_KEYS: MeasurementKey[] = ['length', 'sleeve', 'inseam'];
+
+export function toleranceFor(key: MeasurementKey, tolerance: number): number {
+  return LENGTH_KEYS.includes(key) ? tolerance * 1.5 : tolerance;
+}
 
 export function targetFor(profile: Profile, product: Product): Measurements | undefined {
   const target = profile.fit[product.category];
@@ -27,9 +30,7 @@ export function scoreVariant(variant: SizeVariant, target: Measurements, toleran
     if (want == null || have == null) continue;
     const diff = have - want;
     diffs[key] = Math.round(diff * 10) / 10;
-    // Length deviations are less noticeable than width deviations.
-    const tol = LENGTH_KEYS.includes(key) ? tolerance * 1.5 : tolerance;
-    penalty += Math.min(Math.abs(diff) / tol, 4);
+    penalty += Math.min(Math.abs(diff) / toleranceFor(key, tolerance), 4);
     compared++;
   }
 

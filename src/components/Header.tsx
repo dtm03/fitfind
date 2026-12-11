@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { MeasurementsPanel } from "./panels/MeasurementsPanel";
 import { ShoppingListPanel } from "./panels/ShoppingListPanel";
 import { WishlistPanel } from "./panels/WishlistPanel";
@@ -7,11 +7,14 @@ import { cls } from "../lib/format";
 import { useStore } from "../store/store";
 import type { Category } from "../types";
 
-type HeaderPanel = "wishlist" | "list" | "brands" | "measurements";
+type HeaderPanel = "wishlist" | "list" | "measurements";
 
 export function Header() {
   const { state } = useStore();
-  const [open, setOpen] = useState<HeaderPanel | null>(null);
+  const { key: locationKey } = useLocation();
+  const [opened, setOpened] = useState<{ panel: HeaderPanel; locationKey: string } | null>(null);
+  const open = opened?.locationKey === locationKey ? opened.panel : null;
+  const setOpen = (panel: HeaderPanel | null) => setOpened(panel && { panel, locationKey });
 
   const openNeeds = state.needs.filter((n) => !n.done).length;
   const measuredCount = (Object.keys(state.profile.fit) as Category[]).filter(
@@ -118,7 +121,6 @@ function HeaderDropdown({
             size === "lg" && "header-popover-lg",
             panel === "measurements" && "header-popover-measurements",
             panel === "list" && "header-popover-list",
-            panel === "brands" && "header-popover-brands",
           )}
         >
           {children}

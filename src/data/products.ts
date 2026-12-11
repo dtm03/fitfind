@@ -6,7 +6,6 @@ const ORIGINS = ['Portugal', 'Turkey', 'Germany', 'Italy', 'India', 'Bangladesh'
 
 type Meta = Partial<ProductEthics> & { origin?: string };
 
-/** Demo ethics & origin — stand-in for partner-feed attributes. */
 const DEMO_META: Record<string, Meta> = {
   p01: { origin: 'Portugal', fairTrade: true },
   p02: { origin: 'India', organic: true, fairTrade: true },
@@ -34,8 +33,7 @@ const DEMO_META: Record<string, Meta> = {
   p24: { origin: 'Portugal', fairTrade: true },
 };
 
-/** Change per size step, in cm. */
-const GRADING: Record<'top' | 'bottom', Measurements> = {
+const CM_PER_SIZE_STEP: Record<'top' | 'bottom', Measurements> = {
   top: { chest: 2.5, shoulder: 1.5, length: 2, sleeve: 1 },
   bottom: { waist: 2.5, hip: 2.5, rise: 0.6, thigh: 1.2, legOpening: 0.6, inseam: 0 },
 };
@@ -56,18 +54,17 @@ type Seed = Omit<Product, 'variants' | 'source' | 'fibers' | 'originCountry' | '
   ethics?: Partial<ProductEthics>;
 };
 
-/** Builds all size variants from the measurements of the middle size (M / 32). */
 function product({ base, fibers, originCountry, ethics, ...p }: Seed): Product {
   const meta = DEMO_META[p.id] ?? {};
   const group = CATEGORIES[p.category].group;
   const sizes = SIZES[group];
-  const baseIndex = 2;
-  const step = GRADING[group];
+  const middleSizeIndex = 2;
+  const step = CM_PER_SIZE_STEP[group];
 
   const variants: SizeVariant[] = sizes.map((size, i) => {
     const measurements: Measurements = {};
     for (const key of Object.keys(base) as MeasurementKey[]) {
-      const value = (base[key] ?? 0) + (i - baseIndex) * (step[key] ?? 0);
+      const value = (base[key] ?? 0) + (i - middleSizeIndex) * (step[key] ?? 0);
       measurements[key] = Math.round(value * 2) / 2;
     }
     return { size, measurements, inStock: hash(p.id + size) % 5 !== 0 };

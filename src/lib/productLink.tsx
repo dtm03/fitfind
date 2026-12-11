@@ -3,17 +3,7 @@ import { Link, type LinkProps } from 'react-router-dom';
 import { cls } from './format';
 import type { Product } from '../types';
 
-/** URL that would be used with a live affiliate / partner feed. */
-export function productPartnerUrl(product: Product, size?: string): string {
-  if (size) {
-    const sep = product.source.url.includes('?') ? '&' : '?';
-    return `${product.source.url}${sep}size=${encodeURIComponent(size)}`;
-  }
-  return product.source.url;
-}
-
-/** In-app demo page that stands in for leaving to the retailer. */
-export function productRetailerPath(product: Product, size?: string): string {
+function productRetailerPath(product: Product, size?: string): string {
   const q = size ? `?size=${encodeURIComponent(size)}` : '';
   return `/retailer/${product.id}${q}`;
 }

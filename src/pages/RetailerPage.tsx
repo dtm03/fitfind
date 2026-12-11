@@ -1,17 +1,23 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { formatPrice } from "../lib/format";
-import { productPartnerUrl } from "../lib/productLink";
 import { useProducts } from "../store/products";
+import type { Product } from "../types";
 
-/** Demo stand-in for an outbound affiliate / partner product page. */
+function productPartnerUrl(product: Product, size?: string): string {
+  if (size) {
+    const sep = product.source.url.includes("?") ? "&" : "?";
+    return `${product.source.url}${sep}size=${encodeURIComponent(size)}`;
+  }
+  return product.source.url;
+}
+
 export function RetailerPage() {
   const { id } = useParams();
   const [search] = useSearchParams();
   const size = search.get("size") ?? undefined;
-  const { byId, loading } = useProducts();
+  const { byId } = useProducts();
   const product = id ? byId.get(id) : undefined;
 
-  if (loading) return <div className="page muted">loading…</div>;
   if (!product) {
     return (
       <div className="page empty">
